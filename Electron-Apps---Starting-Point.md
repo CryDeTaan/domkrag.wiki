@@ -337,3 +337,114 @@ app.whenReady().then(() => {
 ```
 
 ![image](https://user-images.githubusercontent.com/11268952/194941672-debacabf-8efe-4fd5-a045-353d68d070e6.png)
+
+
+***
+
+# Inter-Process Communication (IPC) Patterns
+
+There are three IPC patterns in electron for communication between the Main process and the Renderer process. https://www.electronjs.org/docs/latest/tutorial/ipc 
+- Renderer to Main (one-way)
+- Renderer to Main (two-way)
+- Main to Renderer
+
+## Preload
+Before starting, it is required to define the preload script for the vite plugin for electron in `packages/renderer/vite.config.js` .
+
+```javascript
+// ...
+  
+// https://vitejs.dev/config/  
+export default defineConfig({  
+  plugins: [  
+    vue(),  
+    electron({  
+      main: {  
+        // ...
+      },  
+      preload: {  
+        input: "packages/preload/preload.js",  
+        vite: {  
+          build: {  
+            outDir: "dist/electron",  
+          },  
+        },  
+      },  
+    }),  
+  ],  
+  resolve: {  
+    // ...
+  },  
+});
+```
+
+![image](https://user-images.githubusercontent.com/11268952/194942294-d52e9a1c-a58e-4b02-81f0-fb2b44e9873e.png)
+
+In addition, it is also required to as attach this script to the renderer process in `packages/main/main.js`.
+```javascript
+const { app, BrowserWindow, session } = require("electron");  
+const path = require("path");  
+  
+const createWindow = () => {  
+  const win = new BrowserWindow({  
+    width: 800,  
+    height: 600,  
+    webPreferences: {  
+      preload: path.join(__dirname, "preload.js"),  
+    },  
+  });
+```
+
+![image](https://user-images.githubusercontent.com/11268952/194942345-9d74d439-924e-4378-b629-030989cbb3b9.png)
+
+## Vue Components
+
+To demonstrate each pattern, let's first list each pattern through implementing a Vue component `ListItem`.
+Update `App.vue` with the following:
+```vue
+<div class="flex w-full flex-grow items-center justify-center">  
+  <ul role="list" class="w-2/4 divide-y divide-gray-200">  
+    <ListItem>
+      Renderer to Main (one-way)
+    </ListItem>
+    <ListItem>
+      Renderer to Main (two-way)
+    </ListItem>
+    <ListItem>
+      Main to Renderer
+    </ListItem>  
+  </ul>  
+</div>
+
+<!-- ... -->
+
+<script setup>  
+import ListItem from "./components/ListItem.vue";  
+</script>
+```
+
+![image](https://user-images.githubusercontent.com/11268952/194942472-557f0578-7b55-45a5-b1e0-7518d428c154.png)
+
+The `ListItem` is a content distribution component with a slot:
+
+```vue
+<template>  
+  <li class="py-4">  
+    <div  
+      class="flex justify-center rounded-xl border-2 border-dashed border-gray-300 bg-white py-2 text-gray-600"  
+    >  
+      <slot />  
+    </div>  
+  </li>  
+</template>  
+  
+<script>  
+export default {  
+  name: "ListItem",  
+};  
+</script>
+```
+
+This will result in the following starting point. 
+
+![image](https://user-images.githubusercontent.com/11268952/194942553-a604a9ee-baf7-441d-b288-198c6fa67639.png)
