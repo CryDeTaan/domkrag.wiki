@@ -48,3 +48,30 @@ npm run dev
 This will give us a stock standard Vue app which can be opened in a browser using the URL presented. 
 
 ![image](https://user-images.githubusercontent.com/11268952/194932677-5c25c80b-b047-4e9f-b89d-1721f6b93017.png)
+
+
+### Move Vue into `packages/renderer`
+
+Best to do this from command line
+
+```sh
+mkdir -p packages/renderer
+mv public/ src/ index.html vite.config.js packages/renderer
+```
+![image](https://user-images.githubusercontent.com/11268952/194933473-00470e85-d1b4-4fef-b0ce-0a02f1f0ae7b.png)
+
+Update the VueJS project root and specify vite config in `packages.json`
+
+
+```yaml
+# ...
+"scripts": {  
+  "dev": "vite packages/renderer/ --config packages/renderer/vite.config.js",  
+  "build": "vite build packages/renderer/ --config packages/renderer/vite.config.js --outDir ../../dist --emptyOutDir",  
+  # ...
+},
+# ...
+```
+
+![image](https://user-images.githubusercontent.com/11268952/194938695-349339ca-583c-43ff-a3b3-7befa6b1a155.png)
+
