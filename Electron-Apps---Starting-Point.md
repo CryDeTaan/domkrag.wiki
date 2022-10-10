@@ -197,3 +197,67 @@ VITE_DEV_SERVER_URL=http://127.0.0.1:5173/
 Now running `npm run dev` will open the electron app.
 
 ![image](https://user-images.githubusercontent.com/11268952/194939835-62c49e33-259d-46ff-877b-f97f62c61875.png)
+
+## Installing Tailwind
+
+Add the Tailwind package and initialise the configuration file
+
+```sh
+npm install -D tailwindcss postcss autoprefixer
+npx tailwindcss init -p
+```
+
+![image](https://user-images.githubusercontent.com/11268952/194940576-c30dd15b-0f38-4f6d-955e-aaa4ae05af36.png)
+
+Move Tailwind config files to `packages/renderer`
+
+```sh
+mv postcss.config.js tailwind.config.js packages/renderer
+```
+
+Configure the postcss tailwind plugin in `packages/renderer/postcss.config.js`
+
+```javascript
+module.exports = {  
+  plugins: {  
+    tailwindcss: { config: "./packages/renderer/tailwind.config.js" },  
+    autoprefixer: {},  
+  },  
+};
+```
+
+![image](https://user-images.githubusercontent.com/11268952/194940664-c4ce6e67-62b2-4d7e-a6f6-5e68c630a20a.png)
+
+Configure template paths in `packages/renderer/tailwind.config.cjs`
+
+```javascript
+/** @type {import('tailwindcss').Config} */  
+module.exports = {  
+  content: [  
+    "./packages/renderer/index.html",  
+    "./packages/renderer/src/**/*.{vue,js,ts,jsx,tsx}",  
+  ],  
+  theme: {  
+    extend: {},  
+  },  
+  plugins: [],  
+};
+```
+
+![image](https://user-images.githubusercontent.com/11268952/194940720-cab0b91a-a1a9-449e-bead-b6f3ed1940fc.png)
+
+Add the Tailwind directives to `src/assets/main.css`
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+```
+
+![image](https://user-images.githubusercontent.com/11268952/194940778-e0341b0d-32af-4196-9f50-3242a7230559.png)
+
+Add the Tailwind Prettier plugin for class ordering. 
+
+```sh
+npm install -D prettier-plugin-tailwindcss
+```
+
