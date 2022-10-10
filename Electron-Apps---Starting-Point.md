@@ -1,5 +1,3 @@
-# Electron Apps - Starting Point
-
 A quick guide for setting up a very basic [Electron App](https://www.electronjs.org/) running [Vue 3](https://vuejs.org/), [Vite](https://vitejs.dev/), and [Tailwind](https://tailwindcss.com/).
 
 
