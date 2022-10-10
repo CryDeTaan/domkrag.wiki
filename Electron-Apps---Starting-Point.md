@@ -1,16 +1,16 @@
 A quick guide for setting up a very basic [Electron App](https://www.electronjs.org/) running [Vue 3](https://vuejs.org/), [Vite](https://vitejs.dev/), and [Tailwind](https://tailwindcss.com/).
 
 
-## Notes on VueJS
+# Notes on VueJS
 - VueJS will be the base of  the package.
 - Using Vite as development environment and build tool.
 - Making use of [vite-plugin-electron](<https://github.com/electron-vite/vite-plugin-electron/tree/main/packages/electron>) to integrate Electron and Vite:
   `npm run dev` will start the dev server and start the Electron App loading the Vite dev server URL into the browser window.
 
-## Notes on Electron
+# Notes on Electron
 - Using [Electron Forge](https://www.electronforge.io/) for creating, publishing, and installing Electron applications.
 
-## Notes on Structure
+# Notes on Structure
 Different parts of the app will live in a packages directory to follow the inner workings of an Electron app.
 - `packages/main` - Main Electron process
 - `packages/preload` - Exposing arbitrary APIs in the `window` through inter-process communication (IPC)
@@ -18,9 +18,9 @@ Different parts of the app will live in a packages directory to follow the inner
 
 ***
 
-## Setup
+# Setup
 
-### Installing Vue
+## Installing Vue
 ```sh
 npm init vue@latest
 ```
@@ -48,7 +48,7 @@ This will give us a stock standard Vue app which can be opened in a browser usin
 ![image](https://user-images.githubusercontent.com/11268952/194932677-5c25c80b-b047-4e9f-b89d-1721f6b93017.png)
 
 
-#### Move Vue into `packages/renderer`
+### Move Vue into `packages/renderer`
 
 Best to do this from command line
 
@@ -73,7 +73,7 @@ Update the VueJS project root and specify vite config in `packages.json`
 
 ![image](https://user-images.githubusercontent.com/11268952/194938695-349339ca-583c-43ff-a3b3-7befa6b1a155.png)
 
-### Add Electron
+## Add Electron
 Install the electron packages as well as the vite plugin
 
 ```sh
@@ -84,3 +84,116 @@ npm install --save-dev vite-plugin-electron
 ![image](https://user-images.githubusercontent.com/11268952/194939142-78e42b7d-f198-4400-91b2-a9c866f0e38e.png)
 
 Before continuing further add Node.js global variables and Node.js scoping to `.eslintrc.cjs`
+
+```javascript
+/* eslint-env node */  
+require("@rushstack/eslint-patch/modern-module-resolution");  
+  
+module.exports = {  
+  root: true,  
+  env: {  
+    node: true,  
+  },  
+  extends: [  
+    "plugin:vue/vue3-essential",  
+    "eslint:recommended",  
+    "@vue/eslint-config-prettier",  
+  ],  
+  parserOptions: {  
+    ecmaVersion: "latest",  
+  },  
+};
+```
+
+![image](https://user-images.githubusercontent.com/11268952/194939285-16a0e287-58da-4541-a0f0-f6502c182aa1.png)
+
+Create the simplest electron `main.js` file in `packages/main/`
+
+```javascript
+const { app, BrowserWindow } = require("electron");  
+  
+const createWindow = () => {  
+  const win = new BrowserWindow({  
+    width: 800,  
+    height: 600,  
+  });  
+  
+  if (process.env.VITE_DEV_SERVER_URL) {  
+    win.loadURL(process.env.VITE_DEV_SERVER_URL);  
+    win.webContents.openDevTools();  
+  } else {  
+    win.loadFile("./dist/index.html");  
+  }  
+};  
+  
+app.whenReady().then(() => {  
+  createWindow();  
+  
+  // Open a window if none are open (macOS)  
+  app.on("activate", () => {  
+    if (BrowserWindow.getAllWindows().length === 0) {  
+      createWindow();  
+    }  
+  });  
+});  
+  
+// Quit the app when all windows are closed (Windows & Linux)  
+app.on("window-all-closed", () => {  
+  if (process.platform !== "darwin") {  
+    app.quit();  
+  }  
+});
+```
+
+and enable the vite plugin in the `packages/renderer/vite.config.js`
+
+```javascript
+import { fileURLToPath, URL } from "node:url";  
+  
+import { defineConfig } from "vite";  
+import vue from "@vitejs/plugin-vue";  
+  
+import electron from "vite-plugin-electron";  
+  
+// https://vitejs.dev/config/  
+export default defineConfig({  
+  plugins: [  
+    vue(),  
+    electron({  
+      main: {  
+        entry: "packages/main/main.js",  
+        vite: {  
+          build: {  
+            outDir: "dist/electron",  
+          },  
+        },  
+      },  
+    }),  
+  ],  
+  resolve: {  
+    alias: {  
+      "@": fileURLToPath(new URL("./src", import.meta.url)),  
+    },  
+  },  
+});
+```
+
+![image](https://user-images.githubusercontent.com/11268952/194939422-263fc134-985e-4aaf-a0fb-fe08d5bbf4f1.png)
+
+Add the `"main"` property to the `packages.json` file:
+```yaml
+# ...
+"main": "./dist/electron/main.js",
+# ...
+```
+
+![image](https://user-images.githubusercontent.com/11268952/194939638-c345b950-2643-445a-9b3b-773bb614f4cc.png)
+
+Finally, add a `.env.local` containing the vite dev server url
+```env
+VITE_DEV_SERVER_URL=http://127.0.0.1:5173/
+```
+
+Now running `npm run dev` will open the electron app.
+
+![image](https://user-images.githubusercontent.com/11268952/194939835-62c49e33-259d-46ff-877b-f97f62c61875.png)
