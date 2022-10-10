@@ -261,3 +261,44 @@ Add the Tailwind Prettier plugin for class ordering.
 npm install -D prettier-plugin-tailwindcss
 ```
 
+***
+
+# Clean up
+
+Remove all the Vue starter kit components and simplify `src` to the following:
+
+```
+rm -rf packages/renderer/public/favicon.ico packages/renderer/src/components/* packages/renderer/src/assets/base.css packages/renderer/src/assets/logo.svg
+```
+
+```
+.
+├── App.vue
+├── assets
+│  └── main.css
+├── components
+│  └── .
+└── main.js
+```
+
+Update the  `App.vue` file as follow:
+
+```vue
+<template>  
+  <div class="flex h-screen flex-col">  
+    <div class="flex flex-col items-center justify-center border-b-2 py-4">  
+      <h1 class="text-5xl font-bold text-gray-700">Electron</h1>  
+      <h3 class="mt-2 text-3xl text-gray-500">  
+        Inter-Process Communication (IPC) Patterns  
+      </h3>  
+    </div>  
+    <div class="flex w-full flex-grow items-center justify-center">  
+      <!-- Components -->  
+    </div>  
+  </div>  
+</template>  
+  
+<script setup>  
+// Imports  
+</script>
+```
