@@ -17,3 +17,34 @@ Different parts of the app will live in a packages directory to follow the inner
 - `packages/main` - Main Electron process
 - `packages/preload` - Exposing arbitrary APIs in the `window` through inter-process communication (IPC)
 - `packages/renderer` - The VueJS application that will be loaded in the window.
+
+***
+
+## Setup
+
+### Installing Vue
+```sh
+npm init vue@latest
+```
+
+![image](https://user-images.githubusercontent.com/11268952/194932373-9619f318-d1cc-4097-8c78-0df89a1aaef6.png)
+
+Optionally remove `.vscode` directory.
+```sh
+rm -rf .vscode
+```
+
+Install packages, lint and run dev
+
+```sh
+cd domkrag
+npm install
+npm run lint
+npm run dev
+```
+
+![image](https://user-images.githubusercontent.com/11268952/194932526-f4087864-6eed-4dcb-9295-bfb8a4a4cd2a.png)
+
+This will give us a stock standard Vue app which can be opened in a browser using the URL presented. 
+
+![image](https://user-images.githubusercontent.com/11268952/194932677-5c25c80b-b047-4e9f-b89d-1721f6b93017.png)
