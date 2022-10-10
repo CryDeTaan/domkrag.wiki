@@ -448,3 +448,122 @@ export default {
 This will result in the following starting point. 
 
 ![image](https://user-images.githubusercontent.com/11268952/194942553-a604a9ee-baf7-441d-b288-198c6fa67639.png)
+
+## IPC Patterns
+
+Each of the patterns will have three parts 
+1. A Vue component in the Renderer process, 
+2. The exposed API in the preloader the `contextBridge` module, and
+3. The logic in the Main process.
+
+### Renderer to Main (one-way)
+Takes a form input running in the renderer process and updates the window title in the main process. 
+
+#### Renderer
+
+The Vue component(`packages/renderer/src/components/RendererToMain1.vue`) looks as follow:
+
+```vue
+<template>  
+  <div class="flex w-80 flex-col text-center">  
+    <h1 class="font-bold">Renderer to Main (one-way)</h1>  
+    <form @submit.prevent="one_way" class="my-2 flex">  
+      <label for="title" class="sr-only">Title</label>  
+      <input  
+        ref="input"  
+        id="title"  
+        name="title"  
+        type="text"  
+        class="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm placeholder-gray-400 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"  
+        placeholder="Title"  
+      />  
+      <div class="mt-3 mt-0 ml-3 flex-shrink-0 rounded-md shadow">  
+        <button  
+          type="submit"  
+          class="flex w-full items-center justify-center rounded-md border border-transparent bg-indigo-600 px-3 py-1.5 text-sm text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"  
+        >  
+          Change Title  
+        </button>  
+      </div>  
+    </form>  
+  </div>  
+</template>  
+  
+<script>  
+export default {  
+  name: "RendererToMain1",  
+  methods: {  
+    one_way(submitEvent) {  
+      this.$refs.input.focus();  
+      window.preload.setTitle(submitEvent.target.elements.title.value);  
+    },  
+  },  
+};  
+</script>
+```
+
+#### Preload
+
+The `contextBridge` exposes the following API for the renderer to **send** on the `set-title` channel:
+
+```javascript
+const { contextBridge, ipcRenderer } = require("electron");  
+  
+contextBridge.exposeInMainWorld("preload", {  
+  setTitle: (title) => ipcRenderer.send("set-title", title),  
+});
+```
+
+#### Main
+
+The Main process will call the `setTitle` function when an event is received **on** the `set-title` channel.
+
+```javascript
+const { /* ... */ , ipcMain } = require("electron");
+
+// ...
+
+
+// Renderer to Main (one-way)  
+// Set the window title from the renderer  
+const setTitle = (event, title) => {  
+  const webContents = event.sender;  
+  const win = BrowserWindow.fromWebContents(webContents);  
+  win.setTitle(title);  
+};
+
+app.whenReady().then(() => {
+  // Renderer to Main (one-way)  
+  ipcMain.on("set-title", setTitle);  
+  
+// ...
+  
+  createWindow();
+}
+// ...
+```
+
+![image](https://user-images.githubusercontent.com/11268952/194943359-3168352a-505c-4fcf-8eca-c93e2d0148cb.png)
+
+#### App.vue
+
+Import the new component to the `App.vue` component.
+
+```vue
+<template>  
+  <!-- ... -->
+        <ul role="list" class="w-2/4 divide-y divide-gray-200">%%  
+          <ListItem>  
+            <RendererToMain1 />  
+          </ListItem>  
+          <ListItem> Renderer to Main (two-way) </ListItem>  
+          <ListItem> Main to Renderer </ListItem>  
+        </ul>
+  <!-- ... -->
+</template>  
+  
+<script setup>  
+import ListItem from "./components/ListItem.vue";  
+import RendererToMain1 from "./components/RendererToMain1.vue";  
+</script>
+```
