@@ -302,3 +302,38 @@ Update the  `App.vue` file as follow:
 // Imports  
 </script>
 ```
+
+***
+
+# Implement a CSP policy Header
+
+Electron warns of the following:
+
+![image](https://user-images.githubusercontent.com/11268952/194941617-4b74abf4-00c9-4b0a-80fc-85466131ddb9.png)
+
+The following guide can be followed to [define a Content Security Policy](https://www.electronjs.org/docs/latest/tutorial/security#7-define-a-content-security-policy) header.
+
+Update `packages/main/main.js` as follow:
+
+```javascript
+const { app, BrowserWindow, session } = require("electron");
+
+// ...
+
+app.whenReady().then(() => {  
+  // ... 
+  
+  session.defaultSession.webRequest.onHeadersReceived((details, callback) => {  
+    callback({  
+      responseHeaders: {  
+        ...details.responseHeaders,  
+        "Content-Security-Policy": ["script-src 'self'"],  
+      },  
+    });  
+  });
+ 
+});
+// ...
+```
+
+![image](https://user-images.githubusercontent.com/11268952/194941672-debacabf-8efe-4fd5-a045-353d68d070e6.png)
