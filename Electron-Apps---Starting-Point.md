@@ -48,7 +48,7 @@ This will give us a stock standard Vue app which can be opened in a browser usin
 ![image](https://user-images.githubusercontent.com/11268952/194932677-5c25c80b-b047-4e9f-b89d-1721f6b93017.png)
 
 
-### Move Vue into `packages/renderer`
+#### Move Vue into `packages/renderer`
 
 Best to do this from command line
 
