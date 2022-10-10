@@ -18,9 +18,9 @@ Different parts of the app will live in a packages directory to follow the inner
 
 ***
 
-# Setup
+# Installation and Setup
 
-## Installing Vue
+## VueJS
 ```sh
 npm init vue@latest
 ```
@@ -73,7 +73,7 @@ Update the VueJS project root and specify vite config in `packages.json`
 
 ![image](https://user-images.githubusercontent.com/11268952/194938695-349339ca-583c-43ff-a3b3-7befa6b1a155.png)
 
-## Add Electron
+## Electron
 Install the electron packages as well as the vite plugin
 
 ```sh
@@ -198,7 +198,7 @@ Now running `npm run dev` will open the electron app.
 
 ![image](https://user-images.githubusercontent.com/11268952/194939835-62c49e33-259d-46ff-877b-f97f62c61875.png)
 
-## Installing Tailwind
+## Tailwind
 
 Add the Tailwind package and initialise the configuration file
 
