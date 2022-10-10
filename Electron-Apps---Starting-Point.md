@@ -73,3 +73,14 @@ Update the VueJS project root and specify vite config in `packages.json`
 
 ![image](https://user-images.githubusercontent.com/11268952/194938695-349339ca-583c-43ff-a3b3-7befa6b1a155.png)
 
+### Add Electron
+Install the electron packages as well as the vite plugin
+
+```sh
+npm install --save-dev electron
+npm install --save-dev vite-plugin-electron
+```
+
+![image](https://user-images.githubusercontent.com/11268952/194939142-78e42b7d-f198-4400-91b2-a9c866f0e38e.png)
+
+Before continuing further add Node.js global variables and Node.js scoping to `.eslintrc.cjs`
