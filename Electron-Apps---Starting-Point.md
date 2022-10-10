@@ -263,7 +263,7 @@ npm install -D prettier-plugin-tailwindcss
 
 ***
 
-# Clean up
+## Clean up
 
 Remove all the Vue starter kit components and simplify `src` to the following:
 
@@ -305,7 +305,7 @@ Update the  `App.vue` file as follow:
 
 ***
 
-# Implement a CSP policy Header
+## Implement a CSP policy Header
 
 Electron warns of the following:
 
