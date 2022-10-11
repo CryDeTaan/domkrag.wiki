@@ -855,6 +855,9 @@ import MainToRenderer from "./components/MainToRenderer.vue";
 </script>
 ```
 
+This will finally result in an Electron App which demonstrates each of the previously discussed IPC patterns.
+![image](https://user-images.githubusercontent.com/11268952/195028302-ffa11a2e-bc6b-4f36-91b2-acfb9c39123e.png)
+
 # Electron Forge
 Electron Forge is a complete tool for creating, publishing, and installing modern Electron applications.
 
