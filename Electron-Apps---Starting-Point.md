@@ -845,3 +845,54 @@ import MainToRenderer from "./components/MainToRenderer.vue";
 </script>
 ```
 
+# Electron Forge
+Electron Forge is a complete tool for creating, publishing, and installing modern Electron applications.
+
+Install Electron Forge
+
+```sh
+npm install --save-dev @electron-forge/cli
+npx electron-forge import
+```
+
+![image](https://user-images.githubusercontent.com/11268952/195002958-278bb8b4-cd55-43fc-a17b-b8a4a2cc60b5.png)
+
+`packages.json` will have been modified, but a few additional modifications are also required. 
+
+```yaml
+{  
+  # ...
+    "package": "npm run build && electron-forge package",  
+    "make": "npm run build && electron-forge make"  
+  },  
+  "dependencies": {  
+    # ... 
+  },  
+  "devDependencies": {  
+    # ...
+  },  
+  "config": {  
+    "forge": {  
+      "packagerConfig": {  
+        "ignore": [  
+        "^/packages$",  
+        "^/.env.*",  
+        "^/.idea$",  
+        "^/.gitignore",  
+        "^/.eslintrc.cjs",  
+        "^/.prettierrc.json",  
+        "^/README.md$",  
+        "^/vite.*$"  
+        ]  
+      },
+      # ...
+    }  
+  }  
+}
+```
+
+![image](https://user-images.githubusercontent.com/11268952/195003061-6cbbe622-b68d-486b-9ea0-2c11b261755d.png)
+
+# Conclusion
+
+This is how to setup a starting point for building an Electron App which runs Vue with Vite as well as example Electron IPC patterns. There is still a lot that needs to happen in terms of packaging, so refer to the [Electron Forge documentation](https://www.electronforge.io/).
