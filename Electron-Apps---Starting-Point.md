@@ -754,11 +754,9 @@ const { /* ... */ , Menu, dialog } = require("electron");
 
 // ...
 
-let win;  
+let win;  // Define window to access the instance in other areas of main
 const createWindow = () => {  
-	  win = new BrowserWindow({ /* ... */ }); // Move variable out of this method
-											  // to access the window instance in
-											  // other areas of main
+  win = new BrowserWindow({ /* ... */ }); 
   // ..
 };
 
