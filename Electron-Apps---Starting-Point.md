@@ -687,3 +687,161 @@ import RendererToMain1 from "./components/RendererToMain1.vue";
 import RendererToMain1 from "./components/RendererToMain2.vue";
 </script>
 ```
+
+### Main to Renderer
+
+Open a file explorer dialog using menu button to read the file's name and send it to the Renderer process to be displayed.
+Optional: The renderer will respond back using a callback function.
+
+#### Renderer
+
+The Vue component looks as follow:
+
+```vue
+<template>  
+  <div class="flex-col text-center">  
+    <p class="font-bold">Main to Renderer</p>  
+    <p v-if="!file" class="mt-1">  
+      Use <span class="font-bold text-indigo-500">⌥ + ⌘ + F</span> to select a  
+      file  
+    </p>  
+    <p v-else class="mt-1">  
+      Selected file: <span class="font-bold text-indigo-500">{{ file }}</span>  
+    </p>  
+  </div>  
+</template>  
+  
+<script>  
+export default {  
+  name: "MainToRenderer",  
+  data() {  
+    return {  
+      file: null,  
+    };  
+  },  
+  mounted() {  
+    // handle reply from the backend  
+    window.preload.onFileSelected((_event, value) => {  
+      this.file = value;  
+  
+      // Optional: returning a reply through callback. 
+      _event.sender.send("file-displayed", true);  
+    });  
+  },  
+};  
+</script>
+```
+
+#### Preload
+
+The `contextBridge` exposes the following API for the renderer to wait **on** the `send-filename` channel:
+
+```javascript
+const { contextBridge, ipcRenderer } = require("electron");  
+  
+contextBridge.exposeInMainWorld("preload", {  
+  onFileSelected: (callback) => ipcRenderer.on("send-filename", callback),
+});
+```
+
+#### Main
+
+The Main process requires to add application menu items with a **click** function call for the `selectFile` function. This function send the filename to the renderer **on** the `send-filename` channel.
+The Main process will also wait for an event  **on** the `file-displayed` channel which the renderer will emit to using the callback. 
+
+```javascript
+const { /* ... */ , Menu, dialog } = require("electron");
+
+// ...
+
+let win;  
+const createWindow = () => {  
+	  win = new BrowserWindow({ /* ... */ }); // Move variable out of this method
+											  // to access the window instance in
+											  // other areas of main
+  // ..
+};
+
+// Add a menu item  
+const createMenu = () => {  
+  const menu = Menu.buildFromTemplate([  
+    { role: "appMenu" },  
+    { role: "fileMenu" },  
+    { role: "editMenu" },  
+    { role: "viewMenu" },  
+    { role: "windowMenu" },  
+    {  
+      label: "Main",  
+      submenu: [  
+        {  
+          label: "Read Filename",  
+          accelerator: "Alt+CommandOrControl+f",  
+          click: selectFile,  
+        },  
+      ],  
+    },  
+  ]);  
+  
+  Menu.setApplicationMenu(menu);  
+};
+
+// Main to Renderer  
+// Send selected filename to renderer  
+const selectFile = () => {  
+  const selectedFilesArray = dialog.showOpenDialogSync({  
+    title: "Select a file",  
+    properties: ["openFile"],  
+  });  
+  
+  if (typeof selectedFilesArray === "undefined") return;  
+  
+  const selectedFilePath = selectedFilesArray.pop();  
+  const selectedFile = selectedFilePath.match(/([^/]+)$/g)[0];  
+  
+  win.webContents.send("send-filename", selectedFile);  
+};
+
+app.whenReady().then(() => {
+  
+  // Optional callback response received from Main to Renderer pattern  
+  ipcMain.on("file-displayed", (_event, value) => {  
+    console.log(value); // will print value to Node console
+  });
+  	
+  // ...
+  
+  createWindow();
+  createMenu();
+}
+// ...
+```
+
+#### App.vue
+
+As before, import the new component to the `App.vue` component.
+
+```vue
+<template>  
+  <!-- ... -->
+        <ul role="list" class="w-2/4 divide-y divide-gray-200">%%  
+          <ListItem>  
+            <RendererToMain1 />  
+          </ListItem>  
+          <ListItem>
+            <RendererToMain2 />  
+          </ListItem>  
+          <ListItem>
+            <MainToRenderer />  
+          </ListItem>  
+        </ul>
+  <!-- ... -->
+</template>  
+  
+<script setup>  
+import ListItem from "./components/ListItem.vue";  
+import RendererToMain1 from "./components/RendererToMain1.vue";
+import RendererToMain1 from "./components/RendererToMain2.vue";
+import MainToRenderer from "./components/MainToRenderer.vue";
+</script>
+```
+
