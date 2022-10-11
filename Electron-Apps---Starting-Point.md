@@ -181,7 +181,7 @@ export default defineConfig({
 ![image](https://user-images.githubusercontent.com/11268952/194939422-263fc134-985e-4aaf-a0fb-fe08d5bbf4f1.png)
 
 Add the `"main"` property to the `packages.json` file:
-```yaml
+```json
 # ...
 "main": "./dist/electron/main.js",
 # ...
@@ -507,6 +507,8 @@ export default {
 The `contextBridge` exposes the following API for the renderer to **send** on the `set-title` channel:
 
 ```javascript
+/* preload.js */
+
 const { contextBridge, ipcRenderer } = require("electron");  
   
 contextBridge.exposeInMainWorld("preload", {  
@@ -519,6 +521,8 @@ contextBridge.exposeInMainWorld("preload", {
 The Main process will call the `setTitle` function when an event is received **on** the `set-title` channel.
 
 ```javascript
+/* main.js */
+
 const { /* ... */ , ipcMain } = require("electron");
 
 // ...
@@ -631,6 +635,8 @@ export default {
 The `contextBridge` exposes the following API for the renderer to **invoke** the `ping` channel:
 
 ```javascript
+/* preload.js */
+
 const { contextBridge, ipcRenderer } = require("electron");  
   
 contextBridge.exposeInMainWorld("preload", {  
@@ -643,6 +649,8 @@ contextBridge.exposeInMainWorld("preload", {
 The Main process will call the `pong` function by handling the `ping` channel.
 
 ```javascript
+/* main.js */
+
 // ...
 
 // Renderer to Main (two-way)  
@@ -737,6 +745,8 @@ export default {
 The `contextBridge` exposes the following API for the renderer to wait **on** the `send-filename` channel:
 
 ```javascript
+/* preload.js */
+
 const { contextBridge, ipcRenderer } = require("electron");  
   
 contextBridge.exposeInMainWorld("preload", {  
@@ -750,6 +760,8 @@ The Main process requires to add application menu items with a **click** functio
 The Main process will also wait for an event  **on** the `file-displayed` channel which the renderer will emit to using the callback. 
 
 ```javascript
+/* main.js */
+
 const { /* ... */ , Menu, dialog } = require("electron");
 
 // ...
